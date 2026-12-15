@@ -1,0 +1,383 @@
+{
+  "info": {
+    "name": "LocationVoitures API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7034"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Categories",
+      "item": [
+        {
+          "name": "Liste",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Tableau JSON\",()=>pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"Moins de 500 ms\",()=>pm.expect(pm.response.responseTime).to.be.below(500));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Création",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"Économique\",\n  \"description\": \"Citadines compactes et économiques\",\n  \"imageUrl\": \"/images/categories/eco.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.variables.set(\"catId\",pm.response.json().id);",
+                  "pm.test(\"Location\",()=>pm.response.to.have.header(\"Location\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/{{catId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Identifiant\",()=>pm.expect(pm.response.json().id).to.eql(pm.variables.get(\"catId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modification",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/categories/{{catId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"Compacte\",\n  \"description\": \"Citadines compactes et économiques\",\n  \"imageUrl\": \"/images/categories/eco.jpg\",\n  \"id\": {{catId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier la modification",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/{{catId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Persistance\",()=>pm.expect(pm.response.json().libelle).eql(\"Compacte\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suppression catégorie de test",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/{{catId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Voitures",
+      "item": [
+        {
+          "name": "Création",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"Économique\",\n  \"description\": \"Citadines compactes et économiques\",\n  \"imageUrl\": \"/images/categories/eco.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.variables.set(\"catId\",pm.response.json().id);",
+                  "pm.test(\"Location\",()=>pm.response.to.have.header(\"Location\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/voitures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Tableau JSON\",()=>pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Création",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/voitures",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio 5\",\n  \"matricule\": \"220-TN-1045\",\n  \"annee\": 2023,\n  \"prixJour\": 85,\n  \"estDisponible\": true,\n  \"categoryVoitureId\": {{catId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "pm.variables.set(\"carId\",pm.response.json().id);",
+                  "pm.test(\"Location\",()=>pm.response.to.have.header(\"Location\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Détail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/voitures/{{carId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Identifiant\",()=>pm.expect(pm.response.json().id).to.eql(pm.variables.get(\"carId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtre par catégorie",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/voitures/category/{{catId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Catégorie liée\",()=>{const rows=pm.response.json();pm.expect(rows.length).above(0);rows.forEach(v=>pm.expect(v.categoryVoiture.id).eql(pm.variables.get(\"catId\")));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modification",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/voitures/{{carId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio 5\",\n  \"matricule\": \"220-TN-1045\",\n  \"annee\": 2023,\n  \"prixJour\": 90,\n  \"estDisponible\": true,\n  \"categoryVoitureId\": {{catId}},\n  \"id\": {{carId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier la modification",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/voitures/{{carId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Persistance\",()=>pm.expect(pm.response.json().prixJour).eql(90));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suppression voiture",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/voitures/{{carId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suppression catégorie de test",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/{{catId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\",()=>pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
